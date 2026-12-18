@@ -1,6 +1,6 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { spray, foliage } from "./foliage";
+import { isLeaf, foliage, grow } from "./foliage";
 import { V } from "./journey";
 export const ink = "#263541",
   rubber = "#151c24",
@@ -74,32 +74,8 @@ export class Kit extends T.Group {
   wheel(c: string, x: number, y: number, z: number, r: number, d: number) {
     this.part(cylinder, c, x, y, z, r * 2, d, r * 2, Math.PI / 2);
   }
-  tree(x: number, z: number, h: number) {
-    this.beam("#5b5548", V(x, -0.3, z), V(x, h * 0.76, z), h * 0.035);
-    const n = mobile ? 5 : 11;
-    for (let j = 0; j < n; j++) {
-      const a = j * 2.4 + x,
-        u = j / n,
-        r = h * 0.2 * (1 - u * 0.64);
-      const X = x + Math.sin(a) * r,
-        Z = z + Math.cos(a) * r,
-        Y = h * (0.45 + u * 0.45);
-      this.beam("#58564a", V(x, Y - h * 0.25, z), V(X, Y, Z), h * 0.012);
-      for (let m = 0; m < 2; m++)
-        this.part(
-          spray,
-          ["#7b895f", "#a4ab75", "#80916a", "#718064"][j % 4],
-          X,
-          Y,
-          Z,
-          h * 0.51,
-          h * 0.55,
-          1,
-          -0.3,
-          a + m * 1.57,
-          j,
-        );
-    }
+  tree(x: number, z: number, h: number, base = 0) {
+    grow(this, x, z, h, base, mobile);
   }
   beam(c: string, a: T.Vector3, b: T.Vector3, r: number) {
     let delta = b.clone().sub(a);
@@ -114,7 +90,7 @@ export class Kit extends T.Group {
     for (const [geo, items] of this.batches) {
       const mesh = new T.InstancedMesh(
         geo,
-        geo === spray ? foliage : paint,
+        isLeaf(geo) ? foliage : paint,
         items.length,
       );
       items.forEach(([m, c], i) => {
@@ -208,7 +184,31 @@ export function contact(
   return p;
 }
 export function freight(k: Kit, x: number, y: number, z: number, c: string) {
-  k.box(c, x, y + 1.3, z, 12, 2.58, 2.34);
+  const recess = "#" + new T.Color(c).multiplyScalar(0.76).getHexString();
+  k.box(recess, x, y + 1.3, z, 12, 2.58, 2.34);
+  k.box(c, x, y + 2.574, z, 11.93, 0.049, 2.31);
+  // End frames, recessed doors and castings remain readable down the quay.
+  for (const e of sides) {
+    const X = x + e * 6.025;
+    k.box("#28343c", X, y + 1.3, z, 0.041, 2.43, 2.24);
+    for (const s of sides) {
+      k.box(c, X + e * 0.03, y + 1.3, z + 0.55 * s, 0.052, 2.35, 1.076);
+      if (!mobile) {
+        for (let j = 0; j < 4; j++)
+          k.box(
+            c,
+            X + e * 0.069,
+            y + 0.38 + j * 0.6,
+            z + 0.55 * s,
+            0.03,
+            0.3,
+            0.86,
+          );
+        for (const h of [0.095, 2.505])
+          k.box(steel, X + e * 0.036, y + h, z + s * 1.13, 0.067, 0.15, 0.154);
+      }
+    }
+  }
   for (const s of sides) {
     const face = z + 1.19 * s,
       count = mobile ? 9 : 28;
@@ -222,12 +222,13 @@ export function freight(k: Kit, x: number, y: number, z: number, c: string) {
         2.42,
         0.07,
       );
-    for (const h of [0.065, 2.535]) k.box(c, x, y + h, face, 12, 0.13, 0.1);
+    for (const h of [0.065, 2.535])
+      k.box(recess, x, y + h, face, 12, 0.13, 0.1);
     for (const e of sides) {
       k.box(c, x + 5.94 * e, y + 1.3, face, 0.13, 2.6, 0.11);
       if (!mobile)
         for (const a of [0.28, 0.86])
-          k.box(steel, x + 6.018 * e, y + 1.3, z + s * a, 0.043, 2.34, 0.041);
+          k.box(steel, x + 6.12 * e, y + 1.3, z + s * a, 0.043, 2.34, 0.041);
     }
   }
 }

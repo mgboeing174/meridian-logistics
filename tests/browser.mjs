@@ -30,17 +30,91 @@ try {
       await page.locator("canvas").count(),
       mode === "fallback" ? 0 : 1,
     );
-    if (mode === "fallback") await page.locator("aside").waitFor();
+    if (mode === "fallback") {
+      await page.locator("aside").waitFor();
+      for (const [percent, still] of [
+        [0, "lift"],
+        [18, "road"],
+        [36, "transfer"],
+        [51, "ocean"],
+        [67, "discharge"],
+        [71, "shuttle"],
+        [76, "wagon"],
+        [86, "rail"],
+        [95, "unloading"],
+        [100, "complete"],
+      ]) {
+        await page.evaluate(
+          (t) =>
+            scrollTo(
+              0,
+              ((document.documentElement.scrollHeight - innerHeight) * t) / 100,
+            ),
+          percent,
+        );
+        const image = page.locator(
+          'img.fallback-image[src="/editorial/' + still + '.jpg"]',
+        );
+        await image.evaluate((el) => el.decode());
+      }
+    }
     const btn = (name) => page.getByRole("button", { name, exact: true });
-    if (mode === "mobile") await btn("Menu").click();
-    await btn("Services").click();
-    await btn("Ocean freight").click();
-    await page.waitForFunction(() =>
-      document.querySelector("h1").textContent.includes("Ocean"),
+    const openPage = async (name) => {
+      if (mode === "mobile") await btn("Menu").click();
+      await btn(name).click();
+      await page.waitForFunction(() => document.activeElement.id === "title");
+    };
+    const progress = () =>
+      page.evaluate(
+        () => scrollY / (document.documentElement.scrollHeight - innerHeight),
+      );
+    const seek = async (t) =>
+      page.evaluate(
+        (t) =>
+          scrollTo(
+            0,
+            ((document.documentElement.scrollHeight - innerHeight) * t) / 100,
+          ),
+        t,
+      );
+    assert.equal(
+      await page.locator(".segments,.controls,#pct,.scroll").count(),
+      0,
     );
-    await page.waitForTimeout(500);
-    await page.locator("header .cta").click();
-    await page.getByRole("textbox", { name: "Origin" }).fill("Mumbai");
+    await seek(33);
+    await openPage("Our Network");
+    for (const name of [
+      "Rail freight",
+      "Intermodal",
+      "End to end",
+      "Road freight",
+      "Ocean freight",
+    ]) {
+      await btn(name).click();
+      assert.equal(await btn(name).getAttribute("aria-pressed"), "true");
+      await page.locator("dialog img").evaluate((img) => img.decode());
+    }
+    await btn("View in the journey").click();
+    await page.waitForFunction(
+      () => document.querySelector("aside strong").textContent === "At sea",
+    );
+    // Entering the ocean chapter precedes the selected shot. Wait until
+    // native smooth scrolling actually settles on the requested frame.
+    await page.waitForFunction(
+      () =>
+        Math.abs(
+          scrollY -
+            Math.round(
+              (document.documentElement.scrollHeight - innerHeight) * 0.514,
+            ),
+        ) < 1,
+    );
+    const before = await progress();
+    assert.ok(Math.abs(before - 0.514) < 0.002);
+    await openPage("Start a Shipment");
+    await btn("Preview request").click();
+    assert.equal(await page.locator("output").textContent(), "");
+    await page.getByLabel("Origin", { exact: true }).fill("Mumbai");
     await page.getByLabel("Destination").fill("Rotterdam");
     await page.getByLabel("Cargo details").fill("Ceramics");
     await btn("Preview request").click();
@@ -49,47 +123,46 @@ try {
       /Mumbai.*Rotterdam.*Ceramics/,
     );
     await page.keyboard.press("Escape");
+    await page.waitForTimeout(345);
     assert.ok(
-      await page
-        .locator("header .cta")
-        .evaluate((el) => el === document.activeElement),
+      await (
+        mode === "mobile" ? btn("Menu") : page.locator("header .cta")
+      ).evaluate((el) => el === document.activeElement),
+      "focus returns to header",
     );
-    if (mode === "desktop") {
-      await btn("About").click();
-      await page.waitForFunction(() => document.activeElement.id === "title");
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: "Contact" })
-        .click();
-      await page.getByText("freight@meridian.example").waitFor();
-      await page.keyboard.press("Escape");
-      await btn("Rail").focus();
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(() =>
-        document.querySelector("h1").textContent.includes("Rail"),
-      );
-      await page.waitForTimeout(250);
-    }
+    assert.equal(await progress(), before);
+    await openPage("Meridian");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Let’s Talk" })
+      .click();
+    await page.getByLabel("Your name").fill("Avery");
+    await page.getByLabel("Email", { exact: true }).fill("invalid");
+    await page.getByLabel("Message", { exact: true }).fill("Container pickup");
+    await btn("Preview message").click();
+    assert.equal(await page.locator("output").textContent(), "");
+    await page.getByLabel("Email", { exact: true }).fill("avery@example.org");
+    await btn("Preview message").click();
+    assert.match(
+      await page.locator("output").textContent(),
+      /Avery.*avery@example.org.*Container pickup/,
+    );
+    await btn("Close").click();
+    await page.waitForTimeout(330);
+    assert.equal(await progress(), before);
     for (const [t, title] of [
-      [100, "delivered"],
-      [8, "Freight"],
-      [70, "Port arrival"],
-      [45, "Ocean"],
-      [96, "Final delivery"],
-      [18, "Road"],
-      [83, "Rail"],
-      [0, "Freight"],
+      [100, "Delivered"],
+      [8, "Container loading"],
+      [71, "Terminal transfer"],
+      [45, "At sea"],
+      [96, "Final unloading"],
+      [18, "Highway transit"],
+      [83, "Inland transit"],
+      [0, "Container loading"],
     ]) {
-      await page.evaluate(
-        (t) =>
-          window.scrollTo(
-            0,
-            ((document.documentElement.scrollHeight - innerHeight) * t) / 100,
-          ),
-        t,
-      );
+      await seek(t);
       await page.waitForFunction(
-        (title) => document.querySelector("h1").textContent.includes(title),
+        (title) => document.querySelector("aside strong").textContent === title,
         title,
       );
       assert.ok(
@@ -97,6 +170,13 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      if (t === 100) {
+        await page.locator("footer").waitFor();
+        assert.equal(
+          (await page.locator(".invitation .cta").textContent()).trim(),
+          "Start a Shipment",
+        );
+      }
     }
     if (mode === "desktop") {
       await page.mouse.wheel(0, 1000);

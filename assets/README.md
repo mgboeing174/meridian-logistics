@@ -31,4 +31,4 @@ Crane spans, rails, cables, deck loads and secondary yard equipment are procedur
 
 ## Credits
 
-The interface bundles Manrope Variable via Fontsource under the SIL Open Font License. Its license is retained in this folder. Vehicle markings use Blender's built-in lettering converted to geometry and the original Meridian mark. Preview images are renders of this project.
+The interface bundles Manrope Variable and Bodoni Moda Variable Italic via Fontsource. Both use the SIL Open Font License. Copies are retained here in Manrope-LICENSE.txt and BodoniModa-OFL.txt. The vegetation atlas, terrain, water and sky are generated in the application. The JPEGs under public/editorial are original frames from tests/stills.mjs. Vehicle markings use Blender's built-in lettering converted to geometry and the original Meridian mark. Preview images are renders of this project.

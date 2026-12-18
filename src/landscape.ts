@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Kit, ink, steel, grey, white, yellow, mobile } from "./parts";
-import { V } from "./journey";
+import { V, ease } from "./journey";
 // Low ridgelines and a second, hazier range break up the distant horizon.
 export function ridges(
   parent: T.Object3D,
@@ -15,7 +15,7 @@ export function ridges(
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i),
         d = p.getZ(i);
-      const t = 1 - Math.abs(d / 59);
+      const t = (1 - Math.abs(d / 59)) * ease(width * 0.5 - Math.abs(x), 0, 45);
       const elevation =
         13 +
         5 * Math.cos(x * 0.05 + band * 12) +
@@ -108,7 +108,7 @@ export function apron(k: Kit, x: number, z: number) {
       const X = x + s * offset;
       for (let j = 0; j < 37; j++)
         k.box(
-          "#505659",
+          "#64625d",
           X + 0.011 * Math.sin(j),
           -0.022,
           z + 3 + j * 0.432,

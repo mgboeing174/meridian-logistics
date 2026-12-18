@@ -44,9 +44,16 @@ export function weather(m: T.MeshStandardMaterial) {
  float dust=texture2D(grain,q*.196).r;
  float grit=texture2D(grain,q*.622).r;
  float floorMask=1.-smoothstep(.1,.45,abs(site.y));
- float wear=(.24*coarse+.32*fine+.31*dust+.32*grit-.595);
- diffuseColor.rgb*=1.+wear*(.4+floorMask*.82);
- roughnessFactor=clamp(roughnessFactor+wear*.24,.19,.94);
+ float wear=(.37*coarse+.33*fine+.42*dust+.48*grit-.8);
+ float variation=texture2D(grain,q*.0089+coarse*.005).r-.5;
+ diffuseColor.rgb*=1.+wear*(.33+floorMask*.88)+variation*(.11+.37*floorMask);
+ // Oil-darkened wheel paths on the two highway lanes.
+ float transverse=abs(mod(site.z+2.41,4.82)-2.41);
+ float path=1.-smoothstep(.19,.59,abs(transverse-1.015+variation*.175));
+ float road=step(-7.,site.z)*step(site.z,2.4)*floorMask*step(site.x,240.);
+ diffuseColor.rgb*=1.-.197*road*path;
+ diffuseColor.rgb+=vec3(.01,.009,.008)*floorMask*(1.-path*road)*dust;
+ roughnessFactor=clamp(roughnessFactor+wear*.34+.162*floorMask-.24*road*path,.19,.94);
  `,
       );
   };
@@ -89,11 +96,11 @@ export function sky() {
  void main(){
  vec3 d=normalize(ray);
  float y=max(.0,d.y);
- vec2 p=d.xz*.0009/(.07+y);
+ vec2 p=d.xz*vec2(.00167,.0031)/(.051+y);
  float cloud=.45*texture2D(grain,p).r+.29*texture2D(grain,p*2.13).r+.16*texture2D(grain,p*5.1).r+.1*texture2D(grain,p*13.5).r;
- vec3 mist=mix(vec3(.68,.772,.85),vec3(.97,.79,.613),evening);
- vec3 sky=mix(mist,vec3(.095,.265,.495),1.-exp(-4.6*y));
- sky=mix(sky,vec3(1.05,1.,.94),smoothstep(.49,.82,cloud)*smoothstep(.01,.22,y)*.78);
+ vec3 mist=mix(vec3(.675,.775,.855),vec3(1.,.753,.504),evening);
+ vec3 sky=mix(mist,vec3(.044,.153,.319),1.-exp(-5.5*y));
+ sky=mix(sky,vec3(1.05,1.,.94),smoothstep(.49,.72,cloud)*smoothstep(.015,.18,y)*.67);
  sky+=vec3(1.,.81,.58)*pow(max(dot(d,normalize(vec3(-.66,.33,-.72))),0.),34.)*.34;
  gl_FragColor=vec4(sky,1.);
  #include <tonemapping_fragment>

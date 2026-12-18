@@ -30,7 +30,10 @@ export function vessel(parent: Object3D, mount: Mount) {
         const x = i * 12.45,
           y = 4 + j * 2.6,
           z = row * 2.55;
-        if (!mobile && (Math.abs(row) === 2 || row === 0))
+        if (
+          !mobile &&
+          (Math.abs(row) === 2 || row === 0 || i === -2 || i === 3)
+        )
           freight(deck, x, y, z, c);
         else {
           deck.box(c, x, y + 1.3, z, 12, 2.6, 2.44);

@@ -30,6 +30,39 @@ test("cargo pivot remains visible on portrait, tablet and wide lenses", () => {
   }
 });
 
+test("lens, position and aim are independent of the previous scroll pose", () => {
+  const camera = new PerspectiveCamera(36, 1, 0.1, 500);
+  for (const aspect of [344 / 759, 1024 / 768, 21 / 9]) {
+    camera.aspect = aspect;
+    const pose = (page) => {
+      const t = cue(page);
+      direct(camera, t, sample(t).cargo);
+      camera.updateMatrixWorld();
+      return [
+        ...camera.matrixWorld.elements,
+        ...camera.projectionMatrix.elements,
+      ];
+    };
+    for (let i = 0; i <= 500; i++) {
+      const page = i / 5;
+      const reference = pose(page);
+      pose((i * 43) % 101);
+      assert.deepEqual(pose(page), reference);
+    }
+  }
+});
+
+test("story pacing changes speed continuously at handoffs and touchdown", () => {
+  const h = 0.0001;
+  for (const point of [...chapters.slice(1).map((c) => c.at), 97.55]) {
+    const incoming = (cue(point) - cue(point - h)) / h;
+    const outgoing = (cue(point + h) - cue(point)) / h;
+    assert.ok(Math.abs(incoming - outgoing) < 0.0001);
+  }
+  const landed = sample(cue(97.55));
+  assert.ok(landed.cargo.distanceTo(new Vector3(1060, 0, 69)) < 1e-6);
+});
+
 test("local GLBs expose their animated pivots, applied axes and support planes", async () => {
   const loader = new GLTFLoader();
   async function load(name) {

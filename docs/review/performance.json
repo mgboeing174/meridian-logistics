@@ -7,10 +7,10 @@
   "chapters": [
     {
       "name": "Origin",
-      "fps": 121,
+      "fps": 143,
       "frames": 95,
       "meanDraws": 95,
-      "p95ms": 7.6,
+      "p95ms": 7.3,
       "buffer": [
         1440,
         900
@@ -18,10 +18,10 @@
     },
     {
       "name": "Road",
-      "fps": 142,
+      "fps": 127,
       "frames": 95,
-      "meanDraws": 90,
-      "p95ms": 7.4,
+      "meanDraws": 98,
+      "p95ms": 8.4,
       "buffer": [
         1440,
         900
@@ -29,10 +29,10 @@
     },
     {
       "name": "Export",
-      "fps": 142,
-      "frames": 95,
-      "meanDraws": 104,
-      "p95ms": 7.4,
+      "fps": 144,
+      "frames": 96,
+      "meanDraws": 96,
+      "p95ms": 8,
       "buffer": [
         1440,
         900
@@ -42,8 +42,8 @@
       "name": "Ocean",
       "fps": 144,
       "frames": 96,
-      "meanDraws": 59,
-      "p95ms": 7.5,
+      "meanDraws": 58,
+      "p95ms": 7.6,
       "buffer": [
         1440,
         900
@@ -53,8 +53,8 @@
       "name": "Import",
       "fps": 144,
       "frames": 96,
-      "meanDraws": 147,
-      "p95ms": 7.5,
+      "meanDraws": 153,
+      "p95ms": 7.7,
       "buffer": [
         1440,
         900
@@ -62,10 +62,10 @@
     },
     {
       "name": "Rail",
-      "fps": 142,
-      "frames": 95,
-      "meanDraws": 168,
-      "p95ms": 7.9,
+      "fps": 144,
+      "frames": 96,
+      "meanDraws": 189,
+      "p95ms": 7.5,
       "buffer": [
         1440,
         900
@@ -75,8 +75,8 @@
       "name": "Delivery",
       "fps": 142,
       "frames": 95,
-      "meanDraws": 159,
-      "p95ms": 7.5,
+      "meanDraws": 186,
+      "p95ms": 8.3,
       "buffer": [
         1440,
         900

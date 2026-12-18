@@ -5,8 +5,19 @@ import Lenis from "lenis";
 gsap.registerPlugin(ScrollTrigger);
 export const clock = {
   t: 0,
+  paused: false,
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
+let smooth: Lenis | null = null;
+export function pauseJourney(paused: boolean) {
+  if (clock.paused === paused) return;
+  clock.paused = paused;
+  if (paused) smooth?.stop();
+  else {
+    smooth?.start();
+    window.dispatchEvent(new Event("meridian:resume"));
+  }
+}
 export function start(update: (t: number) => void) {
   const key = "meridian-position:" + location.pathname;
   const nav = performance.getEntriesByType("navigation")[0] as
@@ -42,6 +53,7 @@ export function start(update: (t: number) => void) {
   };
   window.addEventListener("pagehide", remember);
   const lenis = clock.reduced ? null : new Lenis({ lerp: 0.105 });
+  smooth = lenis;
   const tick = (time: number) => lenis?.raf(time * 1000);
   gsap.ticker.add(tick);
   lenis?.on("scroll", ScrollTrigger.update);
@@ -84,5 +96,6 @@ export function start(update: (t: number) => void) {
     master.kill();
     gsap.ticker.remove(tick);
     lenis?.destroy();
+    smooth = null;
   };
 }

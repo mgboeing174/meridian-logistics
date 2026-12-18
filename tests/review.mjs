@@ -46,21 +46,26 @@ try {
       mobile
         ? {
             "mobile-origin": 0,
-            "mobile-ocean": 49,
-            "mobile-rail": 83,
+            "mobile-ocean": 51.4,
+            "mobile-rail": 85.5,
             "mobile-delivery": 100,
           }
         : {
             origin: 0,
+            engage: 2,
             lift: 7,
-            road: 17,
+            road: 17.5,
+            quay: 28,
             export: 36,
-            sea: 49,
-            waterline: 52,
+            departure: 46.8,
+            sea: 51.4,
+            waterline: 55,
+            arrival: 63,
             import: 67,
-            wagon: 74,
-            rail: 83,
+            wagon: 76,
+            rail: 84,
             bridge: 86,
+            unloading: 95.5,
             delivery: 100,
           },
     )) {
@@ -78,13 +83,32 @@ try {
         quality: 91,
       });
     }
-    await page.locator("header .cta").click();
-    await page.waitForTimeout(420);
-    await page.screenshot({
-      path: folder + "/" + (mobile ? "mobile-" : "") + "quote.jpg",
-      quality: 90,
-    });
-    await page.keyboard.press("Escape");
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(215);
+    for (const [name, label] of Object.entries({
+      company: "Meridian",
+      network: "Our Network",
+      contact: "Let’s Talk",
+      quote: "Start a Shipment",
+    })) {
+      if (mobile)
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
+      await page.getByRole("button", { name: label, exact: true }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("heading", { name: label, exact: true })
+        .waitFor();
+      await page.evaluate(() =>
+        Promise.all(Array.from(document.images, (i) => i.decode())),
+      );
+      await page.waitForTimeout(750);
+      await page.screenshot({
+        path: folder + "/" + (mobile ? "mobile-" : "") + name + ".jpg",
+        quality: 90,
+      });
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(345);
+    }
     if (!mobile) {
       const stats = await page.evaluate(async () => {
         const canvas = document.querySelector("canvas");
@@ -148,6 +172,43 @@ try {
         folder + "/performance.json",
         JSON.stringify(stats, null, 2) + "\n",
       );
+    }
+    await page.close();
+  }
+  for (const mode of ["reduced", "fallback"]) {
+    const page = await browser.newPage({
+      viewport: { width: 1240, height: 780 },
+      reducedMotion: mode === "reduced" ? "reduce" : "no-preference",
+    });
+    page.on("pageerror", (e) => errors.push(e.message));
+    if (mode === "fallback") {
+      await page.addInitScript(() => {
+        HTMLCanvasElement.prototype.getContext = () => null;
+      });
+    }
+    await page.goto(url, { waitUntil: "networkidle" });
+    await page.locator(".loading").waitFor({ state: "hidden" });
+    const poses =
+      mode === "fallback"
+        ? { discharge: 67, shuttle: 71, wagon: 76 }
+        : { touchdown: 98, delivery: 100 };
+    for (const [name, progress] of Object.entries(poses)) {
+      await page.evaluate(async (t) => {
+        scrollTo(
+          0,
+          ((document.documentElement.scrollHeight - innerHeight) * t) / 100,
+        );
+        for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      }, progress);
+      if (mode === "fallback") {
+        await page
+          .locator('img[src="/editorial/' + name + '.jpg"]')
+          .evaluate((el) => el.decode());
+      }
+      await page.screenshot({
+        path: folder + "/" + mode + "-" + name + ".jpg",
+        quality: 90,
+      });
     }
     await page.close();
   }
