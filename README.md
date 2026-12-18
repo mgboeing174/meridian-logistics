@@ -1,39 +1,45 @@
 # Meridian Freight
 
-A fictional freight company and a single scroll-driven WebGL journey. All scene geometry, leaf sprays, markings, shadows, and water are created locally. No model downloads, API keys or Blender installation are needed. The Manrope variable font is bundled through Fontsource under the SIL Open Font License. See node_modules/@fontsource-variable/manrope/LICENSE.
+A fictional logistics company and one reversible 3D journey. The application is React, TypeScript, Vite and React Three Fiber. Blender is only needed to change the six foreground models.
 
-## Run
+[Opening](docs/review/origin.jpg) · [Road](docs/review/road.jpg) · [Ship](docs/review/sea.jpg) · [Train](docs/review/rail.jpg) · [Studio render](docs/review/studio.jpg)
 
-Use Node 24 and npm. Install with `npm ci`, start with `npm run dev`, and open the local URL printed by Vite. Run `npm run build` to type-check and generate dist for hosting at the root of a static site. Use `npm run preview` to serve that build locally.
+## Local development
 
-## Controls
+Use Node 24. Run `npm ci` and `npm run dev`. Run `npm run build` to type-check and generate dist for static hosting at a domain root. Use `npm run preview` to serve that build. Deploy the whole dist directory including models.
 
-Scroll, use Page Up and Page Down, or choose Road, Ocean or Rail. The desktop scroll prompt advances to the next operation. Escape closes a dialog. The operating system's reduced-motion preference at page load selects discrete views and disables smoothing and idle wave motion. A browser without WebGL 2 gets a text version with the same chapters and controls.
+Scroll, use Page Up or Page Down, or select one of the seven stops. The arrow jumps to the next stop. Escape dismisses the active panel. The initial system motion preference selects continuous movement or discrete poses. WebGL 2 failure leaves the text journey and navigation available.
 
-## Animation
+## Retiming and mechanics
 
-The fixed canvas uses metres, Y up and X along the route. The hero pivot is the centre of the container floor. There is one hero instance in src/world.ts. It stays in world space throughout. The attachment controller in src/journey.ts samples the current support and transforms its local seat into world space. The hoist and its cables use the same absolute spreader height. No callbacks reparent the load. The rail curve is sampled by arc length for rail beds, bogies, wagon centres, couplers and cargo.
+| Page % | Cue | Operation |
+| --- | --- | --- |
+| 0–13 | 0–15 | Loading onto the trailer |
+| 13–28 | 15–27 | Highway |
+| 28–43 | 27–40 | Export quay |
+| 43–63 | 40–54 | Ocean crossing |
+| 63–78 | 54–74 | Arrival, dock shuttle, rail crane |
+| 78–92 | 74–87 | Inland railway |
+| 92–100 | 87–100 | Unloading and pullback |
 
-| Scroll percentage | Operation |
-| --- | --- |
-| 0–15 | Origin crane to trailer |
-| 15–27 | Road to quay |
-| 27–40 | Trailer to ship |
-| 40–54 | Ocean crossing |
-| 54–63 | Ship to dock shuttle |
-| 63–66 | Shuttle to rail crane |
-| 66–74 | Shuttle to flat wagon |
-| 74–87 | Inland rail |
-| 87–100 | Unload, retract and pull back |
+Edit page boundaries in src/pacing.ts. src/scroll.ts feeds the shared clock from native scroll and ScrollTrigger, advances Lenis with GSAP, and preserves progress on resize. When tab storage is available, a normalized scroll fraction saved on page hide is restored on reload. The quote preview does not use this storage.
 
-src/scroll.ts drives Lenis through the GSAP ticker. ScrollTrigger and native scroll events read the same normalized page position, including direct scrollbar seeks. src/director.ts stores shot times, relative eye coordinates and aim offsets. src/Stage.tsx schedules rendering on demand outside the water sequence and adapts resolution. Ambient ripples use elapsed time. Vehicle transforms, wake intensity, lighting and camera depend on scroll.
+The world uses metres with Y up and X along the main transport corridor. The only hero instance in src/world.ts has its origin at the centre of the container floor. src/journey.ts resolves its carrier or lifting frame from absolute cue time. The local seat transform includes the ship's pitch and roll or the wagon's track tangent. src/cranes.ts uses the same height and reach for the spreader, trolley and variable cable lengths. The rail curve is sampled by arc length for the track, each bogie, wagon centres and couplers.
 
-src/parts.ts batches identical geometry with per-instance colour. src/foliage.ts generates the shared cutout material. Mobile presets reduce secondary corrugations, foliage, water subdivisions, shadow resolution and pixel density. The road, ports, ship, cranes, train and rail scenery are assembled in separate modules. The visualization compresses travel distances. Water reflections are shader approximations and vehicle suspension and coupling are kinematic.
+src/director.ts contains camera and aim offsets. src/Stage.tsx handles shadows, reduced motion, resolution scaling and on-demand drawing. src/atmosphere.ts creates the sky, reflection environment and surface noise. Only ambient ripples use elapsed time. src/ocean.ts derives the wake from the ship's current position and movement envelope.
 
-## Before publishing
+## Blender workflow
 
-Replace the fictional name, decals and .example address. Search for Meridian in index.html and src. Edit scene labels, dialog content and quote fields in src/interface.tsx. The quote preview only echoes local input. Connect a validated submission endpoint and replace the demo copy before accepting enquiries.
+See [the asset guide](assets/README.md) for model sources, exact commands, export axes, attribution and pivot names. Regenerate only the required assemblies when changing branding or geometry.
 
 ## Verification
 
-Run `npm test` for handoff, clearance, reverse-seek, seat transform and rail separation tests. With Vite running on port 5173, run `npm run test:browser` using locally installed Chrome. To test the built preview instead, set SITE_URL to http://localhost:4173 in the test process. The browser test covers desktop, a portrait viewport, reduced motion, disabled WebGL, navigation, quote preview, scroll seeking, resize and reload. The short browser animation-frame sample is a scheduling measurement, not a sustained GPU benchmark.
+- `npm test` checks the actual GLBs, seated heights, pivot visibility, timing, motion continuity and train separation.
+- `npm run test:browser` uses an installed Chrome via Playwright Core. It tests desktop, a narrow viewport, reduced motion, simulated WebGL failure, navigation, dialogs, focus restoration, quote preview, wheel input, direct seeks, resizing and reload.
+- `npm run review` writes screenshots and [measurements](docs/review/performance.json) in docs/review. It samples 96 successive scroll updates per chapter in headless Chrome at 1440 × 900. Only animation intervals containing WebGL draw calls count as frames. The measurement includes shadow draws and browser scheduling. It does not measure display presentation, sustained thermal performance or physical phone hardware.
+
+Both browser scripts expect a running Vite server. Default is port 5173. For the built preview set `$env:SITE_URL="http://localhost:4173"` in the PowerShell session running the tests.
+
+## Before publishing
+
+Replace the illustrative .example address and company information in src/interface.tsx. Connect an actual quote endpoint and update the demo language before collecting enquiries. Travel distances and suspension are illustrative. Water reflections, waves and foam are shader approximations. Some foreground structures briefly cross the line of sight as the vessel berths. The camera clears them before the crane picks up the container.

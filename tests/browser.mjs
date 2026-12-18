@@ -40,7 +40,7 @@ try {
     );
     await page.waitForTimeout(500);
     await page.locator("header .cta").click();
-    await page.getByLabel("Origin").fill("Mumbai");
+    await page.getByRole("textbox", { name: "Origin" }).fill("Mumbai");
     await page.getByLabel("Destination").fill("Rotterdam");
     await page.getByLabel("Cargo details").fill("Ceramics");
     await btn("Preview request").click();
@@ -49,13 +49,36 @@ try {
       /Mumbai.*Rotterdam.*Ceramics/,
     );
     await page.keyboard.press("Escape");
+    assert.ok(
+      await page
+        .locator("header .cta")
+        .evaluate((el) => el === document.activeElement),
+    );
+    if (mode === "desktop") {
+      await btn("About").click();
+      await page.waitForFunction(() => document.activeElement.id === "title");
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Contact" })
+        .click();
+      await page.getByText("freight@meridian.example").waitFor();
+      await page.keyboard.press("Escape");
+      await btn("Rail").focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() =>
+        document.querySelector("h1").textContent.includes("Rail"),
+      );
+      await page.waitForTimeout(250);
+    }
     for (const [t, title] of [
       [100, "delivered"],
-      [8, "Road"],
-      [70, "Rail"],
+      [8, "Freight"],
+      [70, "Port arrival"],
       [45, "Ocean"],
-      [96, "Rail"],
-      [0, "Road"],
+      [96, "Final delivery"],
+      [18, "Road"],
+      [83, "Rail"],
+      [0, "Freight"],
     ]) {
       await page.evaluate(
         (t) =>
@@ -78,11 +101,24 @@ try {
     if (mode === "desktop") {
       await page.mouse.wheel(0, 1000);
       await page.waitForFunction(() => scrollY > 850);
+      await page.waitForTimeout(600);
+      const getP = () =>
+        page.evaluate(
+          () => scrollY / (document.documentElement.scrollHeight - innerHeight),
+        );
+      const beforeResize = await getP();
       await page.setViewportSize({ width: 1040, height: 720 });
       await page.waitForTimeout(300);
+      assert.ok(
+        Math.abs((await getP()) - beforeResize) < 0.002,
+        "resize maintains progress",
+      );
       await page.reload({ waitUntil: "networkidle" });
       await page.locator(".loading").waitFor({ state: "hidden" });
-      assert.ok(await page.evaluate(() => scrollY > 0));
+      assert.ok(
+        Math.abs((await getP()) - beforeResize) < 0.002,
+        "reload maintains progress",
+      );
       const stats = await page.evaluate(async () => {
         const gl = document.querySelector("canvas").getContext("webgl2");
         const debug = gl.getExtension("WEBGL_debug_renderer_info");

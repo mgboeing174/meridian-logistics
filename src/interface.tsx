@@ -1,11 +1,12 @@
-﻿import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { clock, start } from "./scroll";
+import { chapters, cue } from "./pacing";
 import { ease } from "./journey";
 import "@fontsource-variable/manrope";
 import "./style.css";
 
 const modes = ["Road", "Ocean", "Rail"];
-const stops = [0, 27, 54];
+const stops = [chapters[1].at, chapters[3].at, chapters[5].at];
 const scenes: [number, string, string][] = [
   [
     0,
@@ -140,25 +141,31 @@ export function Interface({ fallback }: { fallback: boolean }) {
     [panel, open] = useState<Panel | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [at, subtitle, description] = scenes[index];
-  const mode = at < 27 ? 0 : at < 54 ? 1 : 2,
-    end = index === scenes.length - 1;
+  const chapter = chapters.reduce((a, c, i) => (at >= c.cue ? i : a), 0);
+  const active = chapters[chapter];
+  const end = index === scenes.length - 1;
   useEffect(
     () =>
-      start((t) => {
+      start((page) => {
+        const t = cue(page);
         let i = scenes.length - 1;
         while (i > 0 && t < scenes[i][0]) i--;
         setIndex((old) => (old === i ? old : i));
         const root = document.documentElement.style;
         const intro = 1 - ease(t, 1, 4);
         root.setProperty("--intro", String(intro));
-        root.setProperty("--progress", t + "%");
+        root.setProperty("--progress", page + "%");
         const el = document.getElementById("pct");
-        if (el) el.textContent = String(Math.round(t)).padStart(2, "0") + "%";
+        if (el)
+          el.textContent = String(Math.round(page)).padStart(2, "0") + "%";
       }),
     [],
   );
   useEffect(() => {
-    if (panel) dialog.current?.showModal();
+    if (panel) {
+      dialog.current?.showModal();
+      dialog.current?.querySelector<HTMLElement>("#title")?.focus();
+    }
   }, [panel]);
   function go(t: number) {
     dialog.current?.close();
@@ -202,8 +209,7 @@ export function Interface({ fallback }: { fallback: boolean }) {
       </header>
       <section className="copy" aria-live="polite">
         <div className="kicker">
-          <span />
-          {end ? "Journey complete" : "Stage 0" + (mode + 1) + " / 03"}
+          <span /> 0{chapter + 1} &nbsp;/&nbsp; {active.name}
         </div>
         <h1>
           {end ? (
@@ -211,16 +217,28 @@ export function Interface({ fallback }: { fallback: boolean }) {
               Freight <br />
               delivered
             </>
-          ) : (
+          ) : chapter === 0 ? (
             <>
-              {modes[mode]} <br />
-              Freight
+              Freight <br />
+              in motion
             </>
+          ) : (
+            active.title
           )}
           <b>.</b>
         </h1>
-        {end ? nav("Get a Quote") : <p>{subtitle}</p>}
-        {fallback && <aside>{description}</aside>}
+        {end ? (
+          nav("Get a Quote")
+        ) : (
+          <p>
+            {chapter === 0
+              ? "One container. Road, ocean and rail."
+              : chapter === 4
+                ? subtitle
+                : active.caption}
+          </p>
+        )}
+        <aside className={fallback ? "" : "sr"}>{description}</aside>
       </section>
       {end ? (
         <footer>
@@ -230,44 +248,45 @@ export function Interface({ fallback }: { fallback: boolean }) {
         </footer>
       ) : (
         <div className="controls">
-          <button className="scroll" onClick={() => go(scenes[index + 1][0])}>
-            <svg
-              width="21"
-              height="31"
-              viewBox="0 0 21 31"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <rect x="1" y="1" width="19" height="29" rx="9.5" />
-              <path
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                d="M10.5 7v5"
-                stroke="#f54a16"
-              />
-            </svg>
+          <button
+            className="scroll"
+            onClick={() => go(chapters[chapter + 1]?.at ?? 100)}
+          >
+            <span>
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              >
+                <path d="M12 3v17m-7-7 7 7 7-7" />
+              </svg>
+            </span>
             Scroll to explore
           </button>
-          <div className="segments">
-            {modes.map((m, i) => (
+          <div
+            className="segments"
+            role="navigation"
+            aria-label="Journey chapters"
+          >
+            {chapters.map((c, i) => (
               <button
-                key={m}
-                aria-current={mode === i ? "step" : undefined}
-                onClick={() => go(stops[i])}
+                key={c.at}
+                style={{ left: c.at + "%" }}
+                aria-current={chapter === i ? "step" : undefined}
+                onClick={() => go(c.at)}
+                aria-label={c.name}
               >
-                <Mode i={i} />
-                {m}
+                <span className="dot" />
+                <span className="name">{c.name}</span>
               </button>
             ))}
           </div>
-          <div className="percent">
-            <span className="ticks" />
-            <span id="pct">00%</span>
-          </div>
+          <span id="pct">00%</span>
         </div>
       )}
-      <div className="track" />
       <dialog
         ref={dialog}
         onClose={() => open(null)}
@@ -285,13 +304,36 @@ export function Interface({ fallback }: { fallback: boolean }) {
           >
             ×
           </button>
-          <h2 id="title">{panel}</h2>
+          <div className="kicker">
+            <span />
+            Meridian Logistics
+          </div>
+          <h2 tabIndex={-1} id="title">
+            {panel}
+          </h2>
           {panel === "Menu" && panels.slice(0, 4).map(nav)}
           {panel === "Services" &&
             modes.map((m, i) => (
-              <button className="service" key={m} onClick={() => go(stops[i])}>
+              <button
+                aria-label={m + " freight"}
+                className="service"
+                key={m}
+                onClick={() => go(stops[i])}
+              >
                 <Mode i={i} />
-                {m} freight {arrow()}
+                <span>
+                  {m} freight
+                  <small>
+                    {
+                      [
+                        "Collection and port delivery",
+                        "Port-to-port container transport",
+                        "Inland terminal connections",
+                      ][i]
+                    }
+                  </small>
+                </span>{" "}
+                {arrow()}
               </button>
             ))}
           {panel === "About" && (

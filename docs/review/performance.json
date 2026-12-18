@@ -1,0 +1,86 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2050 (0x000025AD) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+    1440,
+    900
+  ],
+  "chapters": [
+    {
+      "name": "Origin",
+      "fps": 121,
+      "frames": 95,
+      "meanDraws": 95,
+      "p95ms": 7.6,
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "Road",
+      "fps": 142,
+      "frames": 95,
+      "meanDraws": 90,
+      "p95ms": 7.4,
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "Export",
+      "fps": 142,
+      "frames": 95,
+      "meanDraws": 104,
+      "p95ms": 7.4,
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "Ocean",
+      "fps": 144,
+      "frames": 96,
+      "meanDraws": 59,
+      "p95ms": 7.5,
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "Import",
+      "fps": 144,
+      "frames": 96,
+      "meanDraws": 147,
+      "p95ms": 7.5,
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "Rail",
+      "fps": 142,
+      "frames": 95,
+      "meanDraws": 168,
+      "p95ms": 7.9,
+      "buffer": [
+        1440,
+        900
+      ]
+    },
+    {
+      "name": "Delivery",
+      "fps": 142,
+      "frames": 95,
+      "meanDraws": 159,
+      "p95ms": 7.5,
+      "buffer": [
+        1440,
+        900
+      ]
+    }
+  ]
+}

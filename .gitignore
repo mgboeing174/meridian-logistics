@@ -2,3 +2,5 @@ node_modules/
 dist/
 .review/
 *.log
+__pycache__/
+*.blend1

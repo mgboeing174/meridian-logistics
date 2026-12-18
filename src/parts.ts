@@ -4,9 +4,9 @@ import { spray, foliage } from "./foliage";
 import { V } from "./journey";
 export const ink = "#263541",
   rubber = "#151c24",
-  steel = "#81919c",
+  steel = "#637782",
   white = "#edf1f2",
-  grey = "#b6c3cc",
+  grey = "#8b989e",
   glass = "#183347",
   orange = "#ff5517",
   yellow = "#ffb12b";
@@ -22,16 +22,8 @@ const cube = new T.BoxGeometry(),
   round = new RoundedBoxGeometry(1, 1, 1, 2, 0.08),
   cylinder = new T.CylinderGeometry(0.5, 0.5, 1, 24);
 const paint = new T.MeshStandardMaterial({ roughness: 0.67, metalness: 0.09 });
-// A small amount of grain breaks up broad painted surfaces.
-paint.onBeforeCompile = (shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <dithering_fragment>",
-    `
- float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
- gl_FragColor.rgb+=(grain-.5)*.026;
- `,
-  );
-};
+import { weather } from "./atmosphere";
+weather(paint);
 const temp = new T.Object3D();
 export class Kit extends T.Group {
   batches = new Map<T.BufferGeometry, Array<[T.Matrix4, string]>>();
@@ -215,86 +207,29 @@ export function contact(
   g.add(p);
   return p;
 }
-export function freight(
-  k: Kit,
-  x: number,
-  y: number,
-  z: number,
-  c: string,
-  hero = false,
-) {
-  k.box(c, x, y + 1.3, z, 12, 2.55, 2.34);
+export function freight(k: Kit, x: number, y: number, z: number, c: string) {
+  k.box(c, x, y + 1.3, z, 12, 2.58, 2.34);
   for (const s of sides) {
-    const face = z + 1.19 * s;
-    const count = hero ? 42 : mobile ? 0 : 18;
+    const face = z + 1.19 * s,
+      count = mobile ? 9 : 28;
     for (let i = 0; i < count; i++)
       k.box(
-        hero ? "#ff601c" : c,
+        c,
         x - 5.78 + (11.56 * (i + 0.5)) / count,
         y + 1.3,
         face,
-        hero ? 0.164 : 0.37,
+        5 / count,
         2.42,
         0.07,
       );
     for (const h of [0.065, 2.535]) k.box(c, x, y + h, face, 12, 0.13, 0.1);
     for (const e of sides) {
       k.box(c, x + 5.94 * e, y + 1.3, face, 0.13, 2.6, 0.11);
-      if (hero)
-        for (const h of [0.08, 2.52]) {
-          k.box("#d43b0b", x + 5.92 * e, y + h, face, 0.16, 0.16, 0.14);
-          k.wheel(ink, x + 5.92 * e, y + h, face + s * 0.076, 0.042, 0.01);
-          k.box(white, x + 5.45 * e, y + h, face + s * 0.056, 0.34, 0.05, 0.01);
-        }
-    }
-    if (hero) {
-      label(
-        k,
-        "Meridian",
-        x - 0.6 * s,
-        y + 1.38,
-        z + s * 1.232,
-        6.5,
-        1.44,
-        s === 1 ? 0 : Math.PI,
-      );
-      label(
-        k,
-        "MRDU  482 104  7",
-        x + 4.5 * s,
-        y + 2.1,
-        z + s * 1.234,
-        1.65,
-        0.22,
-        s === 1 ? 0 : Math.PI,
-      );
-      k.box(yellow, x + 4.95 * s, y + 1.52, z + s * 1.23, 0.32, 0.3, 0.015);
-      for (const offset of [0.28, 0.9]) {
-        k.box(steel, x + 6.043, y + 1.3, z + s * offset, 0.054, 2.4, 0.05);
-        for (let j = 0; j < 4; j++)
-          k.box(
-            grey,
-            x + 6.055,
-            y + 0.24 + 0.7 * j,
-            z + s * offset,
-            0.09,
-            0.09,
-            0.08,
-          );
-        k.box(white, x + 6.09, y + 0.88, z + s * offset, 0.05, 0.062, 0.32);
-      }
+      if (!mobile)
+        for (const a of [0.28, 0.86])
+          k.box(steel, x + 6.018 * e, y + 1.3, z + s * a, 0.043, 2.34, 0.041);
     }
   }
-  if (hero) {
-    k.box(ink, x + 6.005, y + 1.3, z, 0.02, 2.54, 0.035);
-    for (let i = -20; i <= 20; i++)
-      k.box(c, x + i * 0.28, y + 2.58, z, 0.14, 0.04, 2.22);
-  }
-}
-export function container(parent: T.Object3D) {
-  const k = new Kit();
-  freight(k, 0, 0, 0, orange, true);
-  return k.finish(parent);
 }
 export function axles(
   parent: T.Object3D,
