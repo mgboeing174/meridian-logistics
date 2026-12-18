@@ -1,0 +1,113 @@
+[
+  {
+    "mode": "desktop",
+    "poses": [
+      0,
+      9,
+      19,
+      38,
+      67,
+      94,
+      111,
+      -1,
+      111,
+      94,
+      67,
+      38,
+      19,
+      9,
+      0,
+      19,
+      -1
+    ],
+    "burst": {
+      "unique": 88,
+      "uncovered": 0
+    },
+    "paced": {
+      "unique": 120,
+      "p95LagFrames": 0
+    },
+    "peak": 10,
+    "startHeapKiB": 15960,
+    "endHeapKiB": 9892,
+    "requests": 408,
+    "bytes": 12259192,
+    "firstResponseMs": 22,
+    "medianSettleMs": 40,
+    "maxSettleMs": 290
+  },
+  {
+    "mode": "mobile",
+    "poses": [
+      0,
+      9,
+      19,
+      38,
+      67,
+      94,
+      111,
+      -1,
+      111,
+      94,
+      67,
+      38,
+      19,
+      9,
+      0,
+      19,
+      -1
+    ],
+    "burst": {
+      "unique": 28,
+      "uncovered": 0
+    },
+    "paced": {
+      "unique": 120,
+      "p95LagFrames": 0
+    },
+    "peak": 7,
+    "startHeapKiB": 13857,
+    "endHeapKiB": 15353,
+    "requests": 269,
+    "bytes": 6109096,
+    "firstResponseMs": 19,
+    "medianSettleMs": 27,
+    "maxSettleMs": 131
+  },
+  {
+    "mode": "reduced",
+    "poses": [
+      0,
+      0,
+      18,
+      18,
+      45,
+      76,
+      103,
+      -1,
+      103,
+      76,
+      45,
+      18,
+      18,
+      0,
+      0,
+      18,
+      -1
+    ],
+    "burst": {
+      "unique": 5,
+      "uncovered": 0
+    },
+    "paced": null,
+    "peak": 1,
+    "startHeapKiB": 9197,
+    "endHeapKiB": 11519,
+    "requests": 10,
+    "bytes": 486818,
+    "firstResponseMs": 15,
+    "medianSettleMs": 32,
+    "maxSettleMs": 34
+  }
+]

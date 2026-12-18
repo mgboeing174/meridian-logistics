@@ -7,17 +7,18 @@ const lines = [
     key: "opening",
     start: -3,
     in: 1,
-    hold: 0.56,
-    out: 1.76,
-    text: ["One container.", "An extraordinary", "journey."],
+    hold: 0.48,
+    out: 1.54,
+    text: ["Distance", "is our", "craft."],
+    caption: "Every shipment begins with precision.",
   },
   {
     key: "road",
-    start: 15.12,
-    in: 0.98,
+    start: 13.99,
+    in: 0.92,
     hold: 17.61,
     out: 18.96,
-    text: ["The first", "mile."],
+    text: ["The first mile.", "The first promise."],
   },
   {
     key: "port",
@@ -25,7 +26,7 @@ const lines = [
     in: 1,
     hold: 27.73,
     out: 28.85,
-    text: ["Where land", "meets sea."],
+    text: ["Where road", "becomes ocean."],
   },
   {
     key: "ocean",
@@ -33,7 +34,8 @@ const lines = [
     in: 1.5,
     hold: 45.77,
     out: 46.97,
-    text: ["Beyond the", "horizon."],
+    text: ["Beyond", "the horizon."],
+    caption: "Across oceans. Without losing sight of what matters.",
   },
   {
     key: "arrival",
@@ -41,7 +43,7 @@ const lines = [
     in: 1.13,
     hold: 54.1,
     out: 55.19,
-    text: ["A new shore.", "The same promise."],
+    text: ["A new shore.", "The same", "commitment."],
   },
   {
     key: "inland",
@@ -49,7 +51,7 @@ const lines = [
     in: 1.21,
     hold: 77.5,
     out: 78.55,
-    text: ["Further inland.", "Closer to you."],
+    text: ["Further", "than the coast."],
   },
   {
     key: "closing",
@@ -57,19 +59,29 @@ const lines = [
     in: 1.44,
     hold: 101,
     out: 103,
-    text: ["One container.", "Countless miles.", "One promise fulfilled."],
+    text: ["Distance,", "delivered."],
   },
 ];
 export function Titles() {
   return (
     <div className="titles" aria-hidden="true">
-      {lines.map(({ key, text }) => (
+      {lines.map(({ key, text, caption }) => (
         <div key={key} className={"title " + key}>
           {text.map((phrase, i) => (
             <div className="mask" key={phrase}>
-              <span>{i === text.length - 1 ? <em>{phrase}</em> : phrase}</span>
+              <span>
+                {i === text.length - 1 ? (
+                  <>
+                    {phrase.slice(0, -1)}
+                    <b>.</b>
+                  </>
+                ) : (
+                  phrase
+                )}
+              </span>
             </div>
           ))}
+          {caption && <p>{caption}</p>}
         </div>
       ))}
     </div>
@@ -101,6 +113,13 @@ export function compose(root: HTMLElement, t: number, reduced: boolean) {
         : "translateY(" + ((1 - reveal) * 106 - exit * 37) + "%)";
     });
   });
+  // A single paper wipe masks the cut from the loading hall to daylight.
+  const paper = reduced
+    ? 0
+    : ease(t, 13.92, 14.94) * (1 - ease(t, 15.12, 16.42));
+  root.style.setProperty("--paper-width", String(paper));
+  root.classList.toggle("cut", paper > 0.95);
+  root.classList.toggle("indoor", t < 15);
   root.classList.toggle("complete", t >= 98.78 && (!reduced || t >= 99));
   root.style.setProperty(
     "--finish",

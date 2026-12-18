@@ -4,7 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Meridian — International Freight</title>
-    <meta name="theme-color" content="#edf2f4" />
+    <meta name="theme-color" content="#171717" />
+    <link
+      rel="preload"
+      href="/film/wide/000.webp"
+      as="fetch"
+      crossorigin
+      media="(width > 700px) and (min-aspect-ratio:41/50)"
+    />
+    <link
+      rel="preload"
+      href="/film/small/000.webp"
+      as="fetch"
+      crossorigin
+      media="(width <= 700px) and (min-aspect-ratio:41/50)"
+    />
+    <link
+      rel="preload"
+      href="/film/portrait/000.webp"
+      as="fetch"
+      crossorigin
+      media="(aspect-ratio < 41/50)"
+    />
     <meta
       name="description"
       content="Follow a Meridian container from loading bay to delivery by road, ocean and rail."

@@ -1,6 +1,10 @@
 # Meridian Freight
 
-A fictional logistics company and one reversible 3D journey. The application is React, TypeScript, Vite and React Three Fiber. Blender is only needed to change the six foreground models.
+A fictional logistics company and one reversible 3D journey. The application is React, TypeScript, Vite and React Three Fiber. The first 13% uses an offline Cycles sequence in the same canvas. The rest is live WebGL. Blender is needed only to change the models or render new negatives.
+
+[Opening preview](docs/film/opening.mp4) · [Film workflow and measurements](docs/film/README.md) · [Shot plan](docs/film/STORYBOARD.md)
+
+Use `?live` for an A/B comparison with the original WebGL loading operation. The same fallback is selected if media decoding fails.
 
 [Opening](docs/review/origin.jpg) · [Road](docs/review/road.jpg) · [Ship](docs/review/sea.jpg) · [Train](docs/review/rail.jpg) · [Studio render](docs/review/studio.jpg)
 
@@ -40,6 +44,7 @@ The [visual review](docs/review/README.md) groups the baseline, storyboard, desk
 
 - `npm test` checks the actual GLBs, seated heights, pivot visibility, timing, motion continuity and train separation.
 - `npm run test:browser` uses an installed Chrome via Playwright Core. It tests desktop, a narrow viewport, reduced motion, simulated WebGL failure, navigation, dialogs, focus restoration, quote preview, wheel input, direct seeks, resizing and reload.
+- `npm run test:film` exercises decoded frame selection, seeks, forced media failure and cache cleanup.
 - `npm run review` writes screenshots and [measurements](docs/review/performance.json) in docs/review. It samples 96 successive scroll updates per chapter in headless Chrome at 1440 × 900. Only animation intervals containing WebGL draw calls count as frames. The measurement includes shadow draws and browser scheduling. It does not measure display presentation, sustained thermal performance or physical phone hardware.
 
 Both browser scripts expect a running Vite server. Default is port 5173. For the built preview set `$env:SITE_URL="http://localhost:4173"` in the PowerShell session running the tests.

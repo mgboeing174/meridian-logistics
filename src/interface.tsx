@@ -3,7 +3,7 @@ import { clock, start, pauseJourney } from "./scroll";
 import { compose, Titles } from "./titles";
 import { Editorial, Nav, Shipment, Wordmark, type Page } from "./editorial";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/bodoni-moda/wght-italic.css";
+import "@fontsource-variable/space-grotesk";
 import "./style.css";
 import type { frames } from "./frames";
 const scenes: [number, keyof typeof frames, string, string][] = [
@@ -140,7 +140,7 @@ export function Interface({ fallback }: { fallback: boolean }) {
         </button>
       </header>
       <h1 className="sr">
-        Meridian international freight. One container. An extraordinary journey.
+        Meridian international freight. Distance is our craft.
       </h1>
       <Titles />
       {fallback && (

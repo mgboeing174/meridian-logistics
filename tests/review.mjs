@@ -46,6 +46,9 @@ try {
       mobile
         ? {
             "mobile-origin": 0,
+            "mobile-locks": 2,
+            "mobile-lift": 7,
+            "mobile-loaded": 11.8,
             "mobile-ocean": 51.4,
             "mobile-rail": 85.5,
             "mobile-delivery": 100,
@@ -54,6 +57,9 @@ try {
             origin: 0,
             engage: 2,
             lift: 7,
+            loaded: 11.8,
+            transition: 14,
+            firstmile: 15.4,
             road: 17.5,
             quay: 28,
             export: 36,

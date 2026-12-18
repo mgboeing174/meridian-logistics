@@ -17,6 +17,7 @@ import { useMount } from "./assets";
 import { world } from "./world";
 import { mobile } from "./parts";
 import { ease } from "./journey";
+import { opening } from "./film";
 const maxDpr = Math.min(devicePixelRatio, mobile ? 1.25 : 1.6);
 const stills = [
   0, 2.48, 7.5, 14, 17, 20, 27, 34, 39, 44, 47, 54, 59, 63, 66, 70, 73, 77, 81,
@@ -48,6 +49,11 @@ function Scene({ ready }: { ready: () => void }) {
   );
   const sun = useRef<DirectionalLight>(null!);
   const invalidate = useThree((s) => s.invalidate);
+  const film = useMemo(
+    () => opening(mobile, clock.reduced, invalidate),
+    [invalidate],
+  );
+  useEffect(() => () => film.dispose(), [film]);
   const perf = useRef({ frames: 0, cost: 0, dpr: maxDpr, started: false });
   useEffect(() => {
     const draw = () => invalidate();
@@ -61,7 +67,16 @@ function Scene({ ready }: { ready: () => void }) {
     };
   }, [invalidate]);
   const lastPose = useRef(-1);
-  useFrame(({ camera, clock: timer, setDpr, gl }, dt) => {
+  useFrame(({ camera, scene, clock: timer, setDpr, gl }, dt) => {
+    const p = perf.current;
+    if (film.draw(clock.t, gl, camera, (camera as PerspectiveCamera).aspect)) {
+      if (!p.started) {
+        p.started = true;
+        requestAnimationFrame(ready);
+      }
+      return;
+    }
+    if (!p.started && gl.domElement.dataset.target !== "-1") return;
     const t = clock.reduced
       ? clock.t >= 99
         ? 100
@@ -86,7 +101,7 @@ function Scene({ ready }: { ready: () => void }) {
     sun.current.color.setRGB(1, 0.836 - warmth * 0.18, 0.682 - warmth * 0.31);
     sun.current.target.position.copy(cargo);
     sun.current.target.updateMatrixWorld();
-    const p = perf.current;
+    gl.render(scene, camera);
     if (!p.started) {
       p.started = true;
       requestAnimationFrame(ready);
@@ -111,7 +126,7 @@ function Scene({ ready }: { ready: () => void }) {
       !clock.paused
     )
       invalidate();
-  });
+  }, 1);
   const res = mobile ? 1024 : 2048;
   return (
     <>

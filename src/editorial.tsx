@@ -93,7 +93,7 @@ function Network({ go }: Pick<Actions, "go">) {
         <h2 id="title" tabIndex={-1}>
           Our Network
         </h2>
-        <div className="categories">
+        <div className="categories" role="group" aria-label="Freight services">
           {services.map(([category], i) => (
             <button
               key={category}
@@ -110,7 +110,11 @@ function Network({ go }: Pick<Actions, "go">) {
         <div className="still">
           <img
             key={image}
-            src={"/editorial/" + image + ".jpg"}
+            src={
+              image === "road"
+                ? "/film/wide/119.webp"
+                : "/editorial/" + image + ".jpg"
+            }
             alt={name + " on the Meridian journey"}
           />
         </div>
@@ -132,7 +136,7 @@ function Company({ open }: Pick<Actions, "open">) {
         <h3>
           Many hands.
           <br />
-          <em>One shipment.</em>
+          One shipment.
         </h3>
         <p>
           A driver backs into the yard. A crane operator takes the weight. A
@@ -148,7 +152,7 @@ function Company({ open }: Pick<Actions, "open">) {
       </div>
       <div className="still">
         <img
-          src="/editorial/locks.jpg"
+          src="/film/wide/018.webp"
           alt="Meridian container and spreader at the loading bay"
         />
       </div>
@@ -175,7 +179,7 @@ function Inquiry({
     );
   }
   return (
-    <div className="inquiry spread">
+    <div className={"inquiry spread " + (shipment ? "shipment" : "contact")}>
       <div className="column">
         <h2 tabIndex={-1} id="title">
           {shipment ? "Start a Shipment" : "Let’s Talk"}
@@ -185,13 +189,13 @@ function Inquiry({
             <>
               Where to
               <br />
-              <em>next?</em>
+              next?
             </>
           ) : (
             <>
               Let’s talk
               <br />
-              <em>freight.</em>
+              freight.
             </>
           )}
         </h3>

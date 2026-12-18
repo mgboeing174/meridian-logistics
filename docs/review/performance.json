@@ -7,10 +7,10 @@
   "chapters": [
     {
       "name": "Origin",
-      "fps": 143,
+      "fps": 110,
       "frames": 95,
-      "meanDraws": 95,
-      "p95ms": 7.3,
+      "meanDraws": 1,
+      "p95ms": 7.2,
       "buffer": [
         1440,
         900
@@ -18,10 +18,10 @@
     },
     {
       "name": "Road",
-      "fps": 127,
+      "fps": 142,
       "frames": 95,
       "meanDraws": 98,
-      "p95ms": 8.4,
+      "p95ms": 7.2,
       "buffer": [
         1440,
         900
@@ -32,7 +32,7 @@
       "fps": 144,
       "frames": 96,
       "meanDraws": 96,
-      "p95ms": 8,
+      "p95ms": 7.2,
       "buffer": [
         1440,
         900
@@ -43,7 +43,7 @@
       "fps": 144,
       "frames": 96,
       "meanDraws": 58,
-      "p95ms": 7.6,
+      "p95ms": 7.2,
       "buffer": [
         1440,
         900
@@ -54,7 +54,7 @@
       "fps": 144,
       "frames": 96,
       "meanDraws": 153,
-      "p95ms": 7.7,
+      "p95ms": 7.3,
       "buffer": [
         1440,
         900
@@ -65,7 +65,7 @@
       "fps": 144,
       "frames": 96,
       "meanDraws": 189,
-      "p95ms": 7.5,
+      "p95ms": 7.3,
       "buffer": [
         1440,
         900
@@ -73,10 +73,10 @@
     },
     {
       "name": "Delivery",
-      "fps": 142,
+      "fps": 141,
       "frames": 95,
       "meanDraws": 186,
-      "p95ms": 8.3,
+      "p95ms": 7.5,
       "buffer": [
         1440,
         900

@@ -1,6 +1,6 @@
 # Model production
 
-All six GLBs were authored for Meridian in Blender 5.3.1. Their editable source scenes are in assets/blender. The browser loads public/models through src/assets.ts. No third-party model, image, HDRI or texture downloads are needed.
+All six GLBs were authored for Meridian in Blender 5.3.1. Their editable source scenes are in assets/blender. The browser loads public/models through src/assets.ts. No external runtime requests are needed. The offline set adds CC0 scans and an environment map.
 
 ## Regenerate
 
@@ -27,8 +27,18 @@ workshop.py converts scene points (X, Y, Z) to Blender (X, −Z, Y) in metres. T
 | locomotive | Diesel with separate running gear supplied from the wagon scene |
 | wagon | Well_frame at 1.25 m deck height, Bogie and RailAxle |
 
-Crane spans, rails, cables, deck loads and secondary yard equipment are procedural so each terminal can have different dimensions. Scene-specific meshes use instancing and shared materials. Mobile uses fewer secondary ribs, plants, ballast pieces and water vertices. The 256-pixel noise map and the reflection probe are generated in memory. There are no external bitmap textures to compress.
+Crane spans, rails, cables, deck loads and secondary yard equipment are procedural so each terminal can have different dimensions. Scene-specific meshes use instancing and shared materials. Mobile uses fewer secondary ribs, plants, ballast pieces and water vertices. The 256-pixel noise map and the reflection probe are generated in memory. The film uses separately encoded WebP plates.
 
 ## Credits
 
-The interface bundles Manrope Variable and Bodoni Moda Variable Italic via Fontsource. Both use the SIL Open Font License. Copies are retained here in Manrope-LICENSE.txt and BodoniModa-OFL.txt. The vegetation atlas, terrain, water and sky are generated in the application. The JPEGs under public/editorial are original frames from tests/stills.mjs. Vehicle markings use Blender's built-in lettering converted to geometry and the original Meridian mark. Preview images are renders of this project.
+The interface bundles Manrope Variable and Space Grotesk Variable via Fontsource. Both use the SIL Open Font License. Copies are retained here in Manrope-LICENSE.txt and SpaceGrotesk-OFL.txt. The vegetation atlas, terrain, water and sky are generated in the application. The JPEGs under public/editorial are original frames from tests/stills.mjs. Vehicle markings use Blender's built-in lettering converted to geometry and the original Meridian mark. Preview images are renders of this project.
+
+## Cycles opening
+
+[Poly Haven's CC0 licence](https://polyhaven.com/license) covers the following assets, retained locally at 2K. The script scripts/film/sources.py checks each file against the digest supplied by the asset API.
+
+- [Industrial Sunset (Pure Sky)](https://polyhaven.com/a/industrial_sunset_puresky) supplies the HDR sky and lighting.
+- [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) supplies diffuse, height, normal and roughness scans for the hall floor.
+- [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) supplies weathering, height and roughness for the painted steel. Its normal map is in the source set. The rig uses height-based bump on box projections.
+
+No third-party vehicles are distributed. The hall, printed panels, lock fittings and cab trim are original work on top of the project's rigged models. The external truck candidates reviewed had incompatible box trailers or lacked the detail needed for a close insert. The truck still uses the existing cab geometry. See [the offline workflow](../docs/film/README.md).

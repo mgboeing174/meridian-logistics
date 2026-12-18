@@ -34,3 +34,16 @@
 - Tested all ten fallback images with WebGL disabled and inspected the reduced motion ending. See the [measurements](docs/review/performance.json) for short samples on the RTX 2050 through ANGLE.
 - Mobile checks used viewport emulation. No physical phone, Safari or Firefox was tested.
 - Real contact details and a submission service remain deployment inputs.
+
+
+## Cycles opening pilot • 18 December 2026
+
+- [x] Preserve the current site at 47bebc6 and retain the real-time loading operation.
+- [x] Compare random access in Chrome, acquire CC0 lighting and weathering scans, build the loading stage and inspect low-resolution tests.
+- [x] Correct foreground obstructions, glare, cable shading and planar lettering. Review four 1080p stills and the door-lock insert.
+- [x] Render a 120-frame negative, a separate 13-frame mobile opening and a review movie. Verify the packed Blender scene and compare the rig with live samples.
+- [x] Integrate the opening in the persistent canvas and bound its media cache. Verify forward, backward, rapid and reduced-motion sampling, including failure of the whole media route.
+- [x] Replace italic titles with Swiss grotesk compositions, update the editorial imagery, apply the new CTA treatment and document the [complete shot plan](docs/film/STORYBOARD.md).
+- [ ] Hold offline production for acts II–VII at the requested photorealism gate. The truck cab and warehouse finish still need work. The full road, port, ocean, train and delivery experience remains active in WebGL.
+
+See [measured results and reproduction](docs/film/README.md). The latest suite includes twelve automated checks.

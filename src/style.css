@@ -2,13 +2,14 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #101d26;
-  --accent: #ff6028;
-  --paper: #f3f1eb;
-  --pad: 4.6vw;
+  --ink: #171717;
+  --accent: #e34d21;
+  --paper: #f0efea;
+  --display: "Space Grotesk Variable", "Manrope Variable", sans-serif;
+  --pad: 4vw;
   font-family: "Manrope Variable", sans-serif;
-  color: #fff;
-  background: #152431;
+  color: var(--paper);
+  background: var(--ink);
   scrollbar-width: none;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -88,11 +89,6 @@ dialog {
 .ui.complete header .cta {
   visibility: hidden;
 }
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 13/10) {
-  .title.opening {
-    font-size: 4.1vw;
-  }
-}
 .ui:not(.complete) .invitation button,
 .ui:not(.complete) footer button {
   visibility: hidden;
@@ -114,13 +110,7 @@ header:before {
   position: absolute;
   z-index: -1;
   inset: 0 0 -75%;
-  background: linear-gradient(to bottom, #06131f9c, transparent);
-}
-header {
-  text-shadow: 0 1px 9px #09172866;
-}
-header button {
-  text-shadow: inherit;
+  background: linear-gradient(to bottom, #10100fe6, transparent);
 }
 .brand {
   display: inline-flex;
@@ -196,94 +186,113 @@ footer button:after {
   overflow: hidden;
   white-space: nowrap;
 }
-em {
-  font-family: "Bodoni Moda Variable", Georgia, serif;
-  font-weight: 440;
-  font-style: italic;
-  letter-spacing: -0.051em;
-}
+
 .title {
   position: absolute;
   left: var(--pad);
-  top: 20%;
-  font-size: min(5.2vw, 9.4vh);
-  line-height: 1.01;
-  letter-spacing: -0.056em;
-  word-spacing: 0.027em;
-  font-weight: 535;
-  opacity: var(--presence, 0);
+  top: 19%;
   white-space: nowrap;
-  text-shadow: 0 2px 22px #0b1b2b29;
+  font: 700 min(5vw, 9vh)/0.92 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.058em;
+  color: var(--paper);
+  isolation: isolate;
+  opacity: var(--presence, 0);
 }
-.mask span {
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
+.title b {
+  color: var(--accent);
+  font-weight: inherit;
 }
-.title:before {
-  content: "";
-  position: absolute;
-  inset: -40vh -15vw -50vh -10vw;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse at 27% 45%,
-    #061727c4 2%,
-    #0a192e77 39%,
-    transparent 70%
-  );
+.title p {
+  font:
+    540 clamp(15px, 1.2vw, 23px)/1.42 "Manrope Variable",
+    sans-serif;
+  max-width: 18em;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  margin-top: 3.25vh;
 }
 .mask {
   overflow: hidden;
-  padding: 0.19em 0.2em 0.28em 0.084em;
-  margin: -0.19em -0.2em -0.28em -0.084em;
+  margin: -0.02em -0.08em;
+  padding: 0.02em 0.08em;
 }
 .mask span {
   display: block;
+}
+.title::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40vh -12vw -60vh -6vw;
+  background: linear-gradient(90deg, #101213cb 0%, #1012136b 53%, transparent);
 }
 .opening,
 .closing {
   top: 50%;
   transform: translateY(-50%);
-  font-size: min(4.54vw, 8.6vh);
+  font-size: min(6.55vw, 12vh);
 }
-.opening .mask:last-child {
-  font-size: 1.36em;
-  line-height: 1.06;
+.opening::before {
+  inset: -60vh -5vw -60vh -6vw;
+  background: linear-gradient(90deg, #0a0d0fd1, #0f11146b 66%, transparent);
 }
-.opening:before,
-.closing:before {
-  inset: -62vh -12vw -62vh -6vw;
-  background: linear-gradient(90deg, #061525db, #061728ad 46%, transparent);
+.opening .mask:nth-child(2) {
+  padding-left: 0.52em;
+}
+.opening .mask:nth-child(3) {
+  padding-left: 1.04em;
+}
+.opening p {
+  max-width: 14em;
+  text-wrap: balance;
+  margin-left: 0.18em;
 }
 .road {
-  top: 37%;
+  top: 35%;
+  font-size: min(4.05vw, 7.5vh);
 }
-.port {
+.port,
+.inland {
   left: auto;
   right: var(--pad);
   text-align: right;
+  font-size: min(4.55vw, 8.6vh);
 }
-.port:before,
-.inland:before {
+.port::before,
+.inland::before {
   transform: scaleX(-1);
+  inset: -42vh -6vw -62vh -14vw;
 }
 .ocean {
-  top: 22%;
-  font-size: min(6.3vw, 10.5vh);
+  top: 18%;
+  font-size: min(5.7vw, 10vh);
 }
 .arrival {
   top: 17%;
-  font-size: min(4.4vw, 8vh);
-}
-.inland {
-  top: 20%;
-  left: auto;
-  right: var(--pad);
-  text-align: right;
-  font-size: min(4.75vw, 8vh);
+  font-size: min(4.15vw, 7.9vh);
 }
 .closing {
-  top: 46%;
-  font-size: min(4.45vw, 8vh);
+  color: var(--ink);
+  top: 47%;
+  font-size: min(6.5vw, 10vh);
+}
+.closing::before {
+  inset: -64vh -3.2vw -62vh -6vw;
+  background: var(--paper);
+  transform: scaleX(var(--presence));
+  transform-origin: left;
+}
+.ui.complete:not(.fallback) .brand,
+.ui.complete:not(.fallback) .invitation {
+  color: var(--ink);
+}
+.ui.complete:not(.fallback) header::before {
+  background: none;
+}
+.ui.complete:not(.fallback) nav {
+  display: none;
 }
 .invitation,
 footer {
@@ -292,7 +301,7 @@ footer {
 .invitation {
   position: absolute;
   left: var(--pad);
-  top: 65%;
+  top: 64%;
 }
 .invitation button {
   font-size: clamp(17px, 1.42vw, 30px);
@@ -302,7 +311,9 @@ footer {
   justify-content: flex-start;
   gap: 3.4vw;
   font-size: 14px;
-  background: linear-gradient(transparent, #091421a8);
+  background: var(--ink);
+  color: var(--paper);
+  padding-block: 1.5vh;
 }
 footer span {
   margin-right: auto;
@@ -426,10 +437,10 @@ h2:before {
 }
 h3,
 .directory button {
-  font-size: min(6.4vw, 12vh);
-  font-weight: 520;
+  font: 700 min(5.8vw, 11vh)/0.94 var(--display);
+  text-transform: uppercase;
   letter-spacing: -0.069em;
-  line-height: 1.01;
+  line-height: 0.96;
   margin: 5vh 0;
 }
 article p,
@@ -477,7 +488,8 @@ article p + p {
   justify-content: space-between;
   width: 100%;
   font-size: min(4.23vw, 8vh);
-  font-weight: 480;
+  font-family: var(--display);
+  font-weight: 610;
   letter-spacing: -0.065em;
   border-bottom: 1px solid #17243340;
   padding: 0.15em 0;
@@ -509,8 +521,11 @@ article p + p {
 .network .link {
   margin-top: 2vh;
 }
+article:has(.inquiry) .column {
+  isolation: isolate;
+}
 article:has(.inquiry) {
-  background: #101f2a;
+  background: var(--ink);
   color: var(--paper);
 }
 .inquiry {
@@ -519,7 +534,7 @@ article:has(.inquiry) {
   padding-right: 9vw;
 }
 .inquiry h3 {
-  font-size: min(8.3vw, 14.7vh);
+  font-size: min(7.35vw, 12vh);
 }
 .inquiry p {
   max-width: 24em;
@@ -619,12 +634,7 @@ output {
     margin: 2vh 0;
     font-size: min(10.5vw, 8vh);
   }
-  .inquiry h3 br {
-    display: none;
-  }
-  .inquiry h3 em {
-    margin-left: 0.22em;
-  }
+
   .inquiry form {
     padding-bottom: 2vh;
   }
@@ -643,7 +653,7 @@ output {
     background: var(--paper);
   }
   article:has(.inquiry) .masthead {
-    background: #101f2a;
+    background: var(--ink);
   }
   .categories {
     margin-top: 2.8vh;
@@ -670,29 +680,62 @@ output {
     height: 2260svh;
   }
   .title,
+  .port,
+  .inland,
+  .road,
+  .ocean,
+  .arrival,
   .opening,
   .closing {
     inset: 16vh auto auto var(--pad);
-    font-size: 9.6vw;
+    font-size: min(8.45vw, 7.4vh);
     transform: none;
     text-align: left;
   }
-  .opening,
-  .closing,
-  .arrival {
-    font-size: 8.75vw;
+
+  .title.opening,
+  .title.closing {
+    font-size: min(14.6vw, 8.25vh);
+    top: 12vh;
   }
-  .title:before,
-  .closing:before,
-  .opening:before {
-    inset: -48vh -100vw -27vh -50vw;
+  .title.opening .mask {
+    padding-left: 0.08em;
+  }
+  .title.opening .mask:nth-child(2),
+  .title.opening .mask:nth-child(3) {
+    display: inline-block;
+    vertical-align: top;
+  }
+  .title.opening .mask:nth-child(3) {
+    margin-left: 0.1em;
+  }
+  .title.opening {
+    font-size: min(13.8vw, 7.1vh);
+    top: 15vh;
+  }
+  .title p {
+    margin-top: 1.7vh;
+    font-size: clamp(14px, 3.5vw, 19px);
+    max-width: 82vw;
+  }
+  .title::before,
+  .port::before,
+  .inland::before {
+    inset: -45vh -100vw -21vh -50vw;
     background: linear-gradient(
       180deg,
-      #071628af 35%,
-      #091a30a6 61%,
-      transparent 90%
+      #131313cf 42%,
+      #11111178 72%,
+      transparent
     );
     transform: none;
+  }
+  .title.closing {
+    color: var(--paper);
+  }
+  .ui.complete:not(.fallback) .brand,
+  .ui.complete:not(.fallback) .invitation {
+    color: var(--paper);
   }
   .invitation {
     top: auto;
@@ -766,5 +809,114 @@ output {
   }
   main {
     height: 1400svh;
+  }
+}
+
+@media (min-width: 821px) {
+  article:has(.inquiry) {
+    background:
+      linear-gradient(90deg, transparent 5%, #121212a8 32%, var(--ink) 49%),
+      linear-gradient(#111b, #111b),
+      url(/film/wide/018.webp) -16vw center/auto 100% no-repeat,
+      var(--ink);
+  }
+  article:has(.shipment) {
+    background-image:
+      linear-gradient(90deg, transparent 5%, #121212a8 32%, var(--ink) 49%),
+      linear-gradient(#1118, #1118), url(/film/wide/103.webp);
+    background-size:
+      auto,
+      auto,
+      auto 100%;
+    background-position:
+      center,
+      center,
+      -14vw center;
+  }
+  .company h3 {
+    font-size: min(5.35vw, 10vh);
+  }
+  .company .still {
+    height: 72vh;
+    margin-right: calc(-1 * var(--pad));
+  }
+  .network .still {
+    aspect-ratio: 1.57;
+  }
+  .inquiry form {
+    max-width: 44rem;
+  }
+  .inquiry .column {
+    align-self: end;
+    margin-bottom: 6vh;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/5) {
+  .title.opening {
+    font-size: 8.5vw;
+  }
+  .title.opening p {
+    max-width: 40vw;
+  }
+}
+
+.ui:not(.fallback) .titles::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  transform: scaleX(var(--paper-width, 0));
+  transform-origin: left;
+}
+
+.ui:not(.fallback) .road .mask span {
+  --edge: calc(100vw * var(--paper-width, 0) - var(--pad));
+  background: linear-gradient(
+    to right,
+    var(--ink) var(--edge),
+    var(--paper) var(--edge)
+  );
+  background-clip: text;
+  color: transparent;
+}
+.ui:not(.fallback) .road:before {
+  clip-path: inset(
+    0 0 0 calc(var(--paper-width, 0) * 100vw + 6vw - var(--pad))
+  );
+}
+.ui.cut:not(.fallback) header {
+  color: var(--ink);
+}
+.ui.cut:not(.fallback) header::before {
+  background: none;
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .opening {
+    font-size: 5.6vw;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .title.opening {
+    max-width: 92vw;
+  }
+  .title.opening p {
+    max-width: 84vw;
+  }
+  .title.opening .mask:nth-child(3) {
+    margin-left: 0.13em;
+  }
+  .title.road {
+    font-size: 8.05vw;
+  }
+  .ui:not(.fallback) .road:before {
+    clip-path: inset(
+      0 0 0 calc(var(--paper-width, 0) * 100vw + 50vw - var(--pad))
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui:not(.fallback) .road {
+    color: var(--paper);
   }
 }
