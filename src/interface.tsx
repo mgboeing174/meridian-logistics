@@ -68,7 +68,13 @@ const scenes: [number, keyof typeof frames, string, string][] = [
     "The container is on the ground at the distribution facility.",
   ],
 ];
-export function Interface({ fallback }: { fallback: boolean }) {
+export function Interface({
+  fallback,
+  loading,
+}: {
+  fallback: boolean;
+  loading: boolean;
+}) {
   const [index, setIndex] = useState(0),
     [panel, open] = useState<Page | null>(null);
   const ui = useRef<HTMLDivElement>(null);
@@ -120,7 +126,11 @@ export function Interface({ fallback }: { fallback: boolean }) {
   const active = panel ?? last;
   const end = index === scenes.length - 1;
   return (
-    <div className={"ui" + (fallback ? " fallback" : "")} ref={ui}>
+    <div
+      className={"ui" + (fallback ? " fallback" : "")}
+      ref={ui}
+      inert={loading}
+    >
       <header>
         <button
           className="brand"

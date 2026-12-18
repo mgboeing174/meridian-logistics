@@ -27,6 +27,7 @@ In another PowerShell session run the following.
 
 ```powershell
 $env:SITE_URL = 'http://localhost:4173'
+node tests/loading.mjs
 npm run test:film
 node tests/film-pixels.mjs
 npm run test:browser
@@ -39,7 +40,7 @@ The film controller spans cues 0 to 15. A full-frame paper transition covers the
 
 ## Desktop sharpness update
 
-The deployed warehouse now uses 120 native 1920 × 1080 WebPs with depth of field disabled. This pass took 445 seconds and totals 37.44 MB, fetched on demand. Six decoded desktop frames occupy about 47.5 MiB. Run python scripts/film/encode.py --wide to rebuild only this set. The review movie, saved Blender scene and performance records below describe the earlier pilot.
+The deployed warehouse now uses 120 native 1920 × 1080 WebPs with depth of field disabled. This pass took 445 seconds and totals 37.44 MB, preloaded before interaction. Six decoded desktop frames occupy about 47.5 MiB. Run python scripts/film/encode.py --wide to rebuild only this set. The review movie, saved Blender scene and performance records below describe the earlier pilot.
 
 ## Original pilot measurements
 

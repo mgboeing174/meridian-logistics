@@ -23,7 +23,8 @@ const stills = [
   0, 2.48, 7.5, 14, 17, 20, 27, 34, 39, 44, 47, 54, 59, 63, 66, 70, 73, 77, 81,
   87, 93, 97.2,
 ];
-function Scene({ ready }: { ready: () => void }) {
+type Startup = { ready: () => void; progress: (fraction: number) => void };
+function Scene({ ready, progress }: Startup) {
   const mount = useMount();
   const data = useMemo(() => world(mount), [mount]);
   const env = useMemo(probe, []),
@@ -53,7 +54,20 @@ function Scene({ ready }: { ready: () => void }) {
     () => opening(mobile, clock.reduced, invalidate),
     [invalidate],
   );
-  useEffect(() => () => film.dispose(), [film]);
+  const prepared = useRef(false);
+  useEffect(() => {
+    let active = true;
+    Promise.all([film.preload(progress), document.fonts.ready]).then(() => {
+      if (active) {
+        prepared.current = true;
+        invalidate();
+      }
+    });
+    return () => {
+      active = false;
+      film.dispose();
+    };
+  }, [film, progress, invalidate]);
   const perf = useRef({ frames: 0, cost: 0, dpr: maxDpr, started: false });
   useEffect(() => {
     const draw = () => invalidate();
@@ -69,19 +83,27 @@ function Scene({ ready }: { ready: () => void }) {
   const lastPose = useRef(-1);
   useFrame(({ camera, scene, clock: timer, setDpr, gl }, dt) => {
     const p = perf.current;
-    if (film.draw(clock.t, gl, camera, (camera as PerspectiveCamera).aspect)) {
-      if (!p.started) {
+    if (
+      prepared.current &&
+      film.draw(clock.t, gl, camera, (camera as PerspectiveCamera).aspect)
+    ) {
+      if (!p.started && film.buffered()) {
         p.started = true;
         requestAnimationFrame(ready);
       }
       return;
     }
-    if (!p.started && gl.domElement.dataset.target !== "-1") return;
-    const t = clock.reduced
-      ? clock.t >= 99
-        ? 100
-        : stills.reduce((a, b) => (clock.t >= b ? b : a))
-      : clock.t;
+    if (prepared.current && !p.started && gl.domElement.dataset.target !== "-1")
+      return;
+    // Exercise the first live road draw and shadow pass behind the loader.
+    const t =
+      !prepared.current && clock.t < 15
+        ? 15
+        : clock.reduced
+          ? clock.t >= 99
+            ? 100
+            : stills.reduce((a, b) => (clock.t >= b ? b : a))
+          : clock.t;
     gl.shadowMap.autoUpdate = false;
     if (lastPose.current !== t) {
       gl.shadowMap.needsUpdate = true;
@@ -102,6 +124,7 @@ function Scene({ ready }: { ready: () => void }) {
     sun.current.target.position.copy(cargo);
     sun.current.target.updateMatrixWorld();
     gl.render(scene, camera);
+    if (!prepared.current) return;
     if (!p.started) {
       p.started = true;
       requestAnimationFrame(ready);
@@ -156,9 +179,9 @@ function Scene({ ready }: { ready: () => void }) {
 }
 export default function Stage({
   ready,
+  progress,
   fail,
-}: {
-  ready: () => void;
+}: Startup & {
   fail: () => void;
 }) {
   return (
@@ -180,7 +203,7 @@ export default function Stage({
           });
         }}
       >
-        <Scene ready={ready} />
+        <Scene ready={ready} progress={progress} />
       </Canvas>
     </div>
   );

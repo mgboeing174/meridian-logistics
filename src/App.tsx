@@ -1,5 +1,16 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import {
+  Component,
+  lazy,
+  Suspense,
+  useState,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  type ReactNode,
+} from "react";
 import { Interface } from "./interface";
+import { Wordmark } from "./editorial";
+import { pauseJourney } from "./scroll";
 const Stage = lazy(() => import("./Stage"));
 class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
   state = { failed: false };
@@ -25,21 +36,34 @@ function unavailable() {
 export function App() {
   const [fallback, set] = useState(unavailable);
   const [ready, show] = useState(false);
+  const loading = !fallback && !ready;
+  const bar = useRef<HTMLProgressElement>(null);
+  const progress = useCallback((value: number) => {
+    if (bar.current) bar.current.value = value;
+  }, []);
+  useLayoutEffect(() => {
+    if (!loading) return;
+    pauseJourney(true);
+    return () => pauseJourney(false);
+  }, [loading]);
   const fail = () => set(true);
   return (
     <main>
       {!fallback && (
         <Boundary fail={fail}>
           <Suspense fallback={null}>
-            <Stage ready={() => show(true)} fail={fail} />
+            <Stage ready={() => show(true)} progress={progress} fail={fail} />
           </Suspense>
         </Boundary>
       )}
-      <Interface fallback={fallback} />
-      {!fallback && !ready && (
+      <Interface fallback={fallback} loading={loading} />
+      {loading && (
         <div className="loading" role="status">
-          Preparing freight terminal
-          <progress aria-label="Loading scene" />
+          <div className="brand">
+            <Wordmark />
+          </div>
+          <progress ref={bar} aria-label="Loading journey" />
+          <span>Preparing your journey</span>
         </div>
       )}
     </main>

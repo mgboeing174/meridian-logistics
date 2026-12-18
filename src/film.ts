@@ -35,7 +35,24 @@ export function opening(small: boolean, reduced: boolean, wake: () => void) {
     new URLSearchParams(location.search).has("live");
   const cache = new Map<number, ImageBitmap>(),
     pending = new Map<number, AbortController>();
-  const compressed = new Map<number, Blob>();
+  // Keep one encoded sequence resident. Only the small playback window is decoded.
+  const compressed = new Map<string, Blob>();
+  const startup = new AbortController();
+  const url = (n: number, narrow: boolean) =>
+    "/film/" +
+    (narrow && n < 13 ? "portrait" : small ? "small" : "wide") +
+    "/" +
+    String(n).padStart(3, "0") +
+    ".webp";
+  async function load(path: string, signal: AbortSignal) {
+    const existing = compressed.get(path);
+    if (existing) return existing;
+    const response = await fetch(path, { signal });
+    if (!response.ok) throw Error("Missing frame");
+    const blob = await response.blob();
+    if (!signal.aborted) compressed.set(path, blob);
+    return blob;
+  }
   const budget = reduced ? 1 : small ? 7 : 6;
   let portrait = false;
   let textureWidth = 0;
@@ -89,7 +106,6 @@ export function opening(small: boolean, reduced: boolean, wake: () => void) {
     pending.clear();
     cache.forEach((image) => image.close());
     cache.clear();
-    compressed.clear();
     order = [];
     target = displayed = -1;
     texture.dispose();
@@ -98,6 +114,8 @@ export function opening(small: boolean, reduced: boolean, wake: () => void) {
   }
   function fail() {
     stopped = true;
+    startup.abort();
+    compressed.clear();
     clear();
     wake();
   }
@@ -109,32 +127,7 @@ export function opening(small: boolean, reduced: boolean, wake: () => void) {
       if (cache.size >= budget && cache.has(target)) break;
       const controller = new AbortController();
       pending.set(n, controller);
-      const stored = compressed.get(n);
-      const data = stored
-        ? Promise.resolve(stored)
-        : fetch(
-            "/film/" +
-              (portrait && n < 13 ? "portrait" : small ? "small" : "wide") +
-              "/" +
-              String(n).padStart(3, "0") +
-              ".webp",
-            {
-              signal: controller.signal,
-              priority: n === target ? "high" : "low",
-            },
-          ).then((response) => {
-            if (!response.ok) throw Error("Missing frame");
-            return response.blob();
-          });
-      data
-        .then((blob) => {
-          if (!controller.signal.aborted) {
-            compressed.set(n, blob);
-            if (compressed.size > 40)
-              compressed.delete(compressed.keys().next().value!);
-          }
-          return blob;
-        })
+      load(url(n, portrait), controller.signal)
         .then((blob) => createImageBitmap(blob))
         .then((image) => {
           if (
@@ -158,7 +151,8 @@ export function opening(small: boolean, reduced: boolean, wake: () => void) {
             window.clearTimeout(deadline);
             deadline = 0;
           }
-          if (n === target || !cache.has(target)) wake();
+          if (n === target || !cache.has(target) || cache.size === order.length)
+            wake();
         })
         .catch(() => {
           if (!controller.signal.aborted) fail();
@@ -217,8 +211,37 @@ export function opening(small: boolean, reduced: boolean, wake: () => void) {
     pump();
   }
   return {
+    async preload(progress: (fraction: number) => void) {
+      if (stopped) return;
+      const narrow = innerWidth / innerHeight < 0.82;
+      const frames = reduced
+        ? [0, 18, 45, 76, 103, 119]
+        : Array.from({ length: 120 }, (_, i) => i);
+      let next = 0,
+        done = 0;
+      async function worker() {
+        while (next < frames.length && !startup.signal.aborted) {
+          const path = url(frames[next++], narrow);
+          await load(
+            path,
+            AbortSignal.any([startup.signal, AbortSignal.timeout(15000)]),
+          );
+          if (!startup.signal.aborted) progress(++done / frames.length);
+        }
+      }
+      try {
+        await Promise.all(Array.from({ length: 6 }, worker));
+      } catch {
+        if (!startup.signal.aborted) fail();
+      }
+    },
+    buffered() {
+      return displayed === target && order.every((n) => cache.has(n));
+    },
     dispose() {
       stopped = true;
+      startup.abort();
+      compressed.clear();
       clear();
       screen.geometry.dispose();
       material.dispose();

@@ -22,6 +22,7 @@ h3,
 figure {
   margin: 0;
 }
+html:has(.loading),
 body:has(dialog[open]) {
   overflow: hidden;
 }
@@ -326,11 +327,26 @@ footer span {
   gap: 18px;
   font-size: 14px;
   z-index: 4;
+  touch-action: none;
 }
-progress {
+.loading .brand {
+  font-size: clamp(32px, 3vw, 52px);
+}
+.loading span {
+  color: #c7c7c3;
+}
+.loading progress {
   height: 3px;
-  width: 150px;
+  width: clamp(190px, 18vw, 300px);
+  border: 0;
+  background: #414141;
   accent-color: var(--accent);
+}
+.loading progress::-webkit-progress-bar {
+  background: #414141;
+}
+.loading progress::-webkit-progress-value {
+  background: var(--accent);
 }
 .fallback {
   background: #162633;
